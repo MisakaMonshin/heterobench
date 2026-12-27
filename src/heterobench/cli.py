@@ -76,12 +76,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_rep.add_argument("--inputs", nargs="+", required=True)
     p_rep.add_argument("--out", required=True)
 
+    gate = sub.add_parser("gate", help="Check a candidate against frozen budgets.")
+    for name in ("baseline", "candidate", "policy"):
+        gate.add_argument("--" + name, required=True)
+    gate.add_argument("--out")
+    gate.add_argument("--json", action="store_true")
+    sub.add_parser("export", help="Validate and rebuild site/data/records.json.")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "gate":
+        from . import gate
+        return gate.run(args)
+
+    if args.command == "export":
+        from . import export
+        return export.run()
 
     if args.command == "probe":
         report = run_probe(run_smoke=not args.no_smoke)

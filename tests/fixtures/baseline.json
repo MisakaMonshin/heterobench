@@ -1,0 +1,18 @@
+{
+  "version": "b1",
+  "records": [
+    {
+      "record_id": "r1",
+      "model": "MiniLM",
+      "seq_len_or_input_shape": 128,
+      "batch_size": 1,
+      "device": "CPU",
+      "precision": "FP32",
+      "threads": 16,
+      "runtime_env_key": "env-01",
+      "metrics": {
+        "p95_ms": 10
+      }
+    }
+  ]
+}

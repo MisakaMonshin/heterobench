@@ -12,7 +12,7 @@ source "$HETEROBENCH_SETTINGS"
 set +a
 ```
 
-The helper also recognizes a legacy `deploy/slurm/.env.local` if present. It sources that file as Bash, so use only trusted settings. Values assigned there override exports.
+The helper also recognizes a legacy settings file under `deploy/slurm` named `.env` with the suffix `.local`. It sources that file as Bash, so use only trusted settings. Values assigned there override exports.
 
 | Setting | Accelerator cluster | CPU cluster |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Use directories visible to the corresponding login and compute nodes. Use absolu
 
 For a single host, unset or empty side-specific values inherit `HETEROBENCH_SSH_ALIAS`, `HETEROBENCH_REMOTE_DIR`, `HETEROBENCH_SLURM_ACCOUNT`, `HETEROBENCH_TORCH_MODULE` and `HETEROBENCH_PYTHON_BIN`, respectively. Clear the template's side-specific `python3` values to inherit a different shared interpreter. Each side needs its own partition setting.
 
-- DCU jobs request `--gres=dcu:1` by default. Override `HETEROBENCH_DCU_GRES` with a single `name:count` or `name:type:count` resource with positive count. CPU jobs omit hints unless `HETEROBENCH_CPU_HINT` is set, for example to `nomultithread`.
+- DCU jobs request one DCU by default. Override `HETEROBENCH_DCU_GRES` with a single `name:count` or `name:type:count` resource with positive count. CPU jobs omit hints unless `HETEROBENCH_CPU_HINT` is set, for example to `nomultithread`.
 - Jobs load the selected modules in order and then source an optional activation **file**. Use the path to a venv's `bin/activate` or a trusted shell script that initializes Conda and activates the intended environment. Select a matching interpreter and torch build, such as Python 3.10 with a DTK-compatible PyTorch 2.1 wheel on DCU and Python 3.12 with a compatible CPU build.
 - For a DTK container, set `HETEROBENCH_DCU_CONTAINER_IMAGE` to a pre-staged local image on the DCU cluster. The job prefers Apptainer and falls back to Singularity. Both use `exec --rocm --bind "$PWD:$PWD" --pwd "$PWD"`. Module loading and activation run on the host. Select an interpreter available inside the image and leave host venv activation empty when the image supplies torch.
 - Both jobs default to `HETEROBENCH_WEIGHTS_SOURCE=synthetic` for deterministic seeded weights and real inference. For `local`, stage compatible model state dictionaries on each cluster in `HETEROBENCH_WEIGHTS_DIR` (default `weights`), visible inside any container. Use `minilm.pt` and `resnet18.pth` matching the implementations in `workloads.py`. The optional prefetch helper's raw MiniLM snapshot needs conversion before use. Compute jobs never download weights.

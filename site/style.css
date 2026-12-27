@@ -1,0 +1,36 @@
+:root { color: #18343a; background: #f3f6f4; font: 15px/1.6 system-ui, sans-serif }
+body { margin: 0 }
+header, main { max-width: 1180px; margin: auto; padding: 20px 4% }
+header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cfdbd9 }
+header b { font-size: 20px; color: #00695e }
+header span, small, output { font: 600 13px monospace; color: #476869 }
+h1 { font-size: clamp(26px, 4vw, 40px); margin: 8px 0 }
+p { color: #516568; margin: 8px 0 20px }
+section { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); margin: 28px 0 }
+article, .scroll { background: white; border: 1px solid #d4dfdb; border-radius: 14px }
+article { padding: 5%; border-top: 4px solid #00796b }
+article + article { border-top-color: #cc592a }
+h2 { font-size: 21px; margin: 10px 0 }
+strong { color: #ad4016; font-size: 30px }
+article div { font: 14px/2 monospace; white-space: nowrap }
+i { display: inline-block; height: 10px; background: #008578; margin: 0 2%; border-radius: 2px }
+div + div i { background: #e47747 }
+a, summary { color: #00695e; font-weight: 600; text-underline-offset: 4px; cursor: pointer }
+form, nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px }
+label { flex: 1 1 110px; font-size: 13px }
+select, button { background: white; border: 1px solid #baccca; border-radius: 6px; font: inherit; padding: 8px; cursor: pointer }
+select { display: block; width: 100%; color: inherit }
+nav button { margin-left: auto; background: #00695e; color: white }
+.scroll { overflow: auto; max-height: 65vh }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap }
+th, td { padding: 12px 9px; text-align: right; border-bottom: 1px solid #e6efeb }
+th { position: sticky; top: 0; background: #e3eeea }
+td button { padding: 3px 6px; color: #00695e }
+td:nth-child(9) { font-weight: bold }
+tr:hover, pre { background: #f5faf8 }
+pre { text-align: left; margin: 0; padding: 12px }
+@media (max-width: 500px) {
+  header span { font-size: 10px }
+  article div { font-size: 12px }
+  h2 { font-size: 18px }
+}

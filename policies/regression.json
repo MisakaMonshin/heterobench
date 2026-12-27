@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "policy_id": "demo-v1",
+  "rules": [
+    {
+      "key": [
+        "MiniLM",
+        128,
+        1,
+        "CPU",
+        "FP32",
+        16,
+        "env-01"
+      ],
+      "limits": {
+        "p95_ms": 0.1
+      }
+    }
+  ]
+}

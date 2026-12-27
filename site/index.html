@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeteroBench · 推理选型实验室</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><b>▥ &nbsp; HeteroBench</b><span>CPU × DCU　 /　实测基线 v1</span></header>
+<main>
+<h1>推理配置怎么选？</h1>
+<p>80 组实测 · 端到端耗时含数据传输与同步，未计服务排队。跨配置对照仅用于选型。</p>
+<section>
+<article>
+<small>01　CPU　 /　MiniLM · seq 128 · b 1</small>
+<h2>线程翻倍，p95 升至 <strong>5.6×</strong></h2>
+<div>16 线程 <i style="width: 9%"></i>22.09 ms</div>
+<div>32 线程 <i style="width: 51%"></i>124.71 ms</div>
+<p>p50 降至 19.24 ms，却掩盖了尾延迟。先测 16 线程。</p>
+<a href="?model=MiniLM&seq_len_or_input_shape=128&batch_size=1&device=CPU&threads=16,32">对照 R005 / R017 →</a>
+</article>
+<article>
+<small>02　DCU　 /　MiniLM · seq 32 · b 64</small>
+<h2>换用 FP16，p50 慢了 <strong>6.6%</strong></h2>
+<div>FP32　<i style="width: 47.8%"></i>9.02 ms</div>
+<div>FP16　<i style="width: 51%"></i>9.62 ms</div>
+<p>峰值显存增加 15.8%，从 110.34 到 127.80 MiB。保留 FP32。</p>
+<a href="?model=MiniLM&seq_len_or_input_shape=32&batch_size=64&device=DCU">对照 R064 / R052 →</a>
+</article>
+</section>
+<h2>实测记录 <output id="count" aria-live="polite">加载中</output></h2>
+<form id="filters"></form>
+<nav><a href="?all=1">查看全部</a><a href="?">线程对照</a><button id="share">复制筛选链接</button></nav>
+<div class="scroll"><table>
+<thead><tr><th>展开记录</th><th>模型</th><th>输入</th><th>批量</th><th>设备</th><th>线程</th><th>精度</th><th>p50 (ms)</th><th>p95 (ms)</th><th>显存 (MiB)</th><th>最大绝对误差</th><th>cos</th></tr></thead>
+<tbody></tbody></table></div>
+<p>空白表示未测或不适用。点击编号展开脱敏 JSON。p50 为中位数，p95 为第 95 百分位。</p>
+<details id="guide"><summary>选型指南 · 其他场景</summary>
+<p><a href="?ids=R005,R017">R005 / R017</a> 对照尾延迟，
+<a href="?ids=R064,R052">R064 / R052</a> 核查 FP16 反例。</p>
+<p><a href="?model=MiniLM&seq_len_or_input_shape=128&batch_size=1&precision=FP32">单请求</a>优先验证 DCU，再测排队开销。
+<a href="?model=ResNet-18&batch_size=1&device=CPU">ResNet-18</a>从 16 线程起测。
+<a href="?device=DCU&batch_size=64">大批量</a>逐组核对精度和显存后再切换。</p>
+</details>
+</main></body></html>
