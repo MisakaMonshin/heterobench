@@ -1,20 +1,53 @@
-# DCU 分组卷积排查记录（根因待独立最小复现）
+# DCU 分组卷积超时：独立合成最小复现记录
 
-**排查记录（根因待独立最小复现）**
+**状态：独立合成最小复现（仅限以下环境组合，根因未外推为驱动/库全局结论）**
 
-现场线索指向分组卷积调用后无进展。没有独立合成张量运行结果，也没有足够的同步点日志来区分当前算子、前序异步任务和后续等待。根因未定。
+在单卡 16 GiB 级国产 DCU（`PyTorch 2.1.0`、`DTK 24.04`、`HIP 5.7.24164`）及 `MIOPEN_FIND_MODE=3` 环境变量下，单个纯合成 `torch.nn.Conv2d(40, 40, kernel_size=5, padding=2, groups=4, bias=True)` 层在输入 `[1, 40, 400, 600]`（`FP32`）上启用默认后端（`torch.backends.cudnn.enabled = True`）时超过 `120 s` 子进程超时仍未返回；仅切换 `torch.backends.cudnn.enabled = False` 后同算子、同权重、同输入顺利完成，且相对 CPU FP32 参考的最大绝对误差为 `2.384e-06`（零非有限值）。
 
-## 环境与证据范围
+## 环境与复现配置
 
-[已测环境](../REAL_HARDWARE_RESULTS.md)为单卡 16 GiB 级 DCU，Python 3.10.18、PyTorch 2.1.0、DTK 24.04、HIP 5.7.24164。该版本组合可作为复查起点。仓库里的 ResNet-18 使用普通卷积，其成功运行仅证明对照路径可用。现场输入尺寸、分组数、布局及触发版本仍需核实。
+| 维度 | 配置 |
+| --- | --- |
+| 硬件 | 单卡 16 GiB 级国产 DCU |
+| 软件栈 | `PyTorch 2.1.0`、`DTK 24.04`、`HIP 5.7.24164`（Python 3.10） |
+| 关键环境变量 | `MIOPEN_FIND_MODE=3`、`MIOPEN_DISABLE_CACHE=1`、每模式独立临时 `MIOPEN_USER_DB_PATH` / `MIOPEN_CUSTOM_CACHE_DIR` |
+| 算子与输入 | `nn.Conv2d(40, 40, kernel_size=5, padding=2, groups=4, bias=True)`，`float32`，输入 `(1, 40, 400, 600)`，`seed=42` |
+| 隔离方式 | 两个独立子进程分别设置 `cudnn_off` / `cudnn_on`，各限 `120 s` 超时 |
 
-## 隔离卡点与临时绕行
+## A/B 对照实测结果
 
-1. 在独立进程固定种子，先用小型合成输入和相同权重建立 CPU FP32 参考。记录形状、步幅、填充、布局、精度与分组数，禁止带入业务样本。
-2. 在输入搬运后、卷积前后、输出回传后分别同步，给每个阶段记录开始与结束。外层进程设置超时。若卷积前同步就超时，先检查上游任务。
-3. 保持其他参数固定，对照普通卷积、分组卷积和逐通道卷积。逐次只改变一个变量，分别保留冷启动与预热后的结果。
-4. 临时绕行方案是在调用方用可撤销开关将该层切到 CPU FP32，保留原分组语义并恢复输出设备及类型。该方案尚未实跑，需单列回传开销。若超预算，回退到上一可用构建。
+| 对照分支 | `cudnn.enabled` | 退出状态 | 子进程总耗时（含冷导入） | 首次前向耗时 | 相对 CPU FP32 `max_abs_diff` | `non_finite` |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| `cudnn_off` | `False` | `0`（完成） | `80.86 s` | `7833.97 ms` | `2.384e-06` | `0` |
+| `cudnn_on` | `True` | `TIMEOUT` | `120.22 s`（被终止） | 未完成 | — | — |
 
-## 精度复核和恢复
+> 注：该环境下冷导入 `torch` 本身约需数十秒；因此仅记录子进程墙钟时间与首次前向耗时，不将首次前向当成稳态吞吐，也不将 `120 s` 超时外推为必然永久死锁。`cudnn_off` 结果中 `torch` 报告 `numpy` 不可用告警仅影响默认设备提示，不影响张量数值对照（误差通过 `torch.Tensor` 逐元素计算）。
 
-先检查输出形状与非有限值，再逐元素对比 CPU 参考，记录最大绝对误差、最小余弦相似度和端到端 p50、p95。[选型指南](../PRODUCT_DECISION_GUIDE.md)中的精度范围只适用于已测工作负载。为该层单独冻结容差后，原路径须在相同输入下多次完成且精度和尾延迟达标，才关闭绕行开关。若再次卡住，恢复回退配置并保存最后一个完成的同步点。现阶段无法声称全局优化。
+## 最小复现要点
+
+```python
+import torch, torch.nn as nn
+
+torch.manual_seed(42)
+x_cpu = torch.randn(1, 40, 400, 600, dtype=torch.float32)
+conv_cpu = nn.Conv2d(40, 40, kernel_size=5, padding=2, groups=4, bias=True).eval()
+with torch.no_grad():
+    y_cpu = conv_cpu(x_cpu)
+
+torch.backends.cudnn.enabled = False  # 改为 True 即可对照超时分支
+conv = nn.Conv2d(40, 40, kernel_size=5, padding=2, groups=4, bias=True).eval()
+conv.load_state_dict(conv_cpu.state_dict())
+conv, x = conv.cuda(), x_cpu.cuda()
+torch.cuda.synchronize()
+with torch.no_grad():
+    y = conv(x)
+torch.cuda.synchronize()
+max_abs_diff = float((y.cpu() - y_cpu).abs().max().item())
+```
+
+## 工程绕行与恢复边界
+
+- **局部绕行**：仅在受影响任务进程中设置 `torch.backends.cudnn.enabled = False`，避免改写全局环境配置；绕行后须在目标输入上完成 CPU FP32 数值对照与端到端 `p50`/`p95` 回归校验。
+- **不外推边界**：本记录仅证实该单算子与上述软件栈/环境变量组合下的可复现超时及绕行等价性，不构成对其他算子、版本、驱动或 `MIOPEN_FIND_MODE` 取值的通用性能建议，也未排查底层 kernel 实现细节。
+- **恢复条件**：升级 DTK / PyTorch 后，须用相同合成脚本验证 `cudnn_on` 在独立超时预算内多次完成，且满足精度容差与尾延迟门禁后，再关闭绕行开关。
+- **脱敏说明**：本记录仅使用固定种子合成随机张量，不含业务样本、主机名、端口、用户名或调度队列信息。对照关联见[真实硬件结果](../REAL_HARDWARE_RESULTS.md)与[产品选型指南](../PRODUCT_DECISION_GUIDE.md)。
