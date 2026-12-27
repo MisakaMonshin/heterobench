@@ -1,25 +1,26 @@
 :root { color: #18343a; background: #f3f6f4; font: 15px/1.6 system-ui, sans-serif }
 body { margin: 0 }
-header, main { max-width: 1180px; margin: auto; padding: 20px 4% }
+header, main { max-width: 1180px; margin: auto; padding: 14px 4% }
 header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cfdbd9 }
 header b { font-size: 20px; color: #00695e }
 header span, small, output { font: 600 13px monospace; color: #476869 }
-h1 { font-size: clamp(26px, 4vw, 40px); margin: 8px 0 }
-p { color: #516568; margin: 8px 0 20px }
-section { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); margin: 28px 0 }
+h1 { font-size: clamp(24px, 3.5vw, 34px); margin: 4px 0 }
+p { color: #516568; margin: 6px 0 14px }
+section { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); margin: 16px 0 18px }
 article, .scroll { background: white; border: 1px solid #d4dfdb; border-radius: 14px }
-article { padding: 5%; border-top: 4px solid #00796b }
+article { padding: 18px 22px; border-top: 4px solid #00796b }
 article + article { border-top-color: #cc592a }
-h2 { font-size: 21px; margin: 10px 0 }
-strong { color: #ad4016; font-size: 30px }
-article div { font: 14px/2 monospace; white-space: nowrap }
+h2 { font-size: 20px; margin: 6px 0 8px }
+strong { color: #ad4016; font-size: 28px }
+article div { font: 14px/1.85 monospace; white-space: nowrap }
 i { display: inline-block; height: 10px; background: #008578; margin: 0 2%; border-radius: 2px }
 div + div i { background: #e47747 }
 a, summary { color: #00695e; font-weight: 600; text-underline-offset: 4px; cursor: pointer }
-form, nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px }
-label { flex: 1 1 110px; font-size: 13px }
-select, button { background: white; border: 1px solid #baccca; border-radius: 6px; font: inherit; padding: 8px; cursor: pointer }
-select { display: block; width: 100%; color: inherit }
+form, nav { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 12px }
+label { flex: 1 1 110px; font-size: 13px; display: flex; flex-direction: column; gap: 4px }
+select, button { background: white; border: 1px solid #baccca; border-radius: 6px; font: inherit; padding: 6px 10px; cursor: pointer }
+select { display: block; width: 100%; height: 34px; line-height: 1.4; padding: 6px 28px 6px 10px; color: inherit; overflow: hidden; appearance: none; -webkit-appearance: none; background-color: white; background-image: linear-gradient(45deg, transparent 50%, #476869 50%), linear-gradient(135deg, #476869 50%, transparent 50%); background-position: right 14px center, right 9px center; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat }
+select::picker-icon { display: none }
 nav button { margin-left: auto; background: #00695e; color: white }
 .scroll { overflow: auto; max-height: 65vh }
 table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap }
