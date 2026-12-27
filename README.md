@@ -78,6 +78,11 @@ python -B -m heterobench.cli recommend --inputs examples/mock_cpu_demo.json exam
 uv run --with pytest python -B -m pytest -v tests
 ```
 
+## Authors
+
+- **MisakaMonshin**
+- **Startorch Academy (星炬学院)** — Multi-agent research & engineering collaboration
+
 ## License
 
 MIT

@@ -6,6 +6,11 @@ build-backend = "uv_build"
 name = "heterobench"
 version = "0.1.0"
 description = "Offline inference benchmarking and SLA-based configuration selection"
+authors = [
+  { name = "MisakaMonshin" },
+  { name = "Startorch Academy (星炬学院)" },
+]
+license = "MIT"
 requires-python = ">=3.10"
 dependencies = []
 
