@@ -1,0 +1,109 @@
+{
+  "synthetic_mock_demo": true,
+  "total_records": 60,
+  "backends": [
+    "cpu",
+    "dcu"
+  ],
+  "models": [
+    "minilm"
+  ],
+  "crossovers": [
+    {
+      "model": "minilm",
+      "seq_len": 32,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "end_to_end",
+      "classification": "crossover_found",
+      "discrete_batch_size": 64,
+      "interpolated_batch_size": 27.69,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "minilm",
+      "seq_len": 32,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "model_only",
+      "classification": "crossover_found",
+      "discrete_batch_size": 64,
+      "interpolated_batch_size": 21.84,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "minilm",
+      "seq_len": 128,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "end_to_end",
+      "classification": "crossover_found",
+      "discrete_batch_size": 16,
+      "interpolated_batch_size": 4.67,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "minilm",
+      "seq_len": 128,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "model_only",
+      "classification": "crossover_found",
+      "discrete_batch_size": 4,
+      "interpolated_batch_size": 3.91,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "minilm",
+      "seq_len": 256,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "end_to_end",
+      "classification": "crossover_found",
+      "discrete_batch_size": 4,
+      "interpolated_batch_size": 1.89,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "minilm",
+      "seq_len": 256,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "model_only",
+      "classification": "crossover_found",
+      "discrete_batch_size": 4,
+      "interpolated_batch_size": 1.6,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    }
+  ]
+}

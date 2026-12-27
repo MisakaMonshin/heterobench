@@ -1,0 +1,26 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.cache/
+dist/
+build/
+
+# Secrets, SSH, and local cluster config (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Cluster logs, weights, and private runs
+*.out
+*.err
+*.log
+weights/
+results/private/
+results/raw/

@@ -1,0 +1,246 @@
+{
+  "synthetic_mock_demo": false,
+  "total_records": 80,
+  "backends": [
+    "cpu",
+    "dcu"
+  ],
+  "models": [
+    "minilm",
+    "resnet18"
+  ],
+  "crossovers": [
+    {
+      "model": "minilm",
+      "seq_len": 32,
+      "input_shape": null,
+      "precision": "fp16",
+      "metric_mode": "end_to_end",
+      "classification": "insufficient_overlap",
+      "discrete_batch_size": null,
+      "interpolated_batch_size": null,
+      "overlap_batches": []
+    },
+    {
+      "model": "minilm",
+      "seq_len": 32,
+      "input_shape": null,
+      "precision": "fp16",
+      "metric_mode": "model_only",
+      "classification": "insufficient_overlap",
+      "discrete_batch_size": null,
+      "interpolated_batch_size": null,
+      "overlap_batches": []
+    },
+    {
+      "model": "minilm",
+      "seq_len": 32,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "end_to_end",
+      "classification": "accelerator_always_faster",
+      "discrete_batch_size": 1,
+      "interpolated_batch_size": null,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "minilm",
+      "seq_len": 32,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "model_only",
+      "classification": "accelerator_always_faster",
+      "discrete_batch_size": 1,
+      "interpolated_batch_size": null,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "minilm",
+      "seq_len": 128,
+      "input_shape": null,
+      "precision": "fp16",
+      "metric_mode": "end_to_end",
+      "classification": "insufficient_overlap",
+      "discrete_batch_size": null,
+      "interpolated_batch_size": null,
+      "overlap_batches": []
+    },
+    {
+      "model": "minilm",
+      "seq_len": 128,
+      "input_shape": null,
+      "precision": "fp16",
+      "metric_mode": "model_only",
+      "classification": "insufficient_overlap",
+      "discrete_batch_size": null,
+      "interpolated_batch_size": null,
+      "overlap_batches": []
+    },
+    {
+      "model": "minilm",
+      "seq_len": 128,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "end_to_end",
+      "classification": "accelerator_always_faster",
+      "discrete_batch_size": 1,
+      "interpolated_batch_size": null,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "minilm",
+      "seq_len": 128,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "model_only",
+      "classification": "accelerator_always_faster",
+      "discrete_batch_size": 1,
+      "interpolated_batch_size": null,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "minilm",
+      "seq_len": 256,
+      "input_shape": null,
+      "precision": "fp16",
+      "metric_mode": "end_to_end",
+      "classification": "insufficient_overlap",
+      "discrete_batch_size": null,
+      "interpolated_batch_size": null,
+      "overlap_batches": []
+    },
+    {
+      "model": "minilm",
+      "seq_len": 256,
+      "input_shape": null,
+      "precision": "fp16",
+      "metric_mode": "model_only",
+      "classification": "insufficient_overlap",
+      "discrete_batch_size": null,
+      "interpolated_batch_size": null,
+      "overlap_batches": []
+    },
+    {
+      "model": "minilm",
+      "seq_len": 256,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "end_to_end",
+      "classification": "accelerator_always_faster",
+      "discrete_batch_size": 1,
+      "interpolated_batch_size": null,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "minilm",
+      "seq_len": 256,
+      "input_shape": null,
+      "precision": "fp32",
+      "metric_mode": "model_only",
+      "classification": "accelerator_always_faster",
+      "discrete_batch_size": 1,
+      "interpolated_batch_size": null,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "resnet18",
+      "seq_len": null,
+      "input_shape": [
+        3,
+        224,
+        224
+      ],
+      "precision": "fp16",
+      "metric_mode": "end_to_end",
+      "classification": "insufficient_overlap",
+      "discrete_batch_size": null,
+      "interpolated_batch_size": null,
+      "overlap_batches": []
+    },
+    {
+      "model": "resnet18",
+      "seq_len": null,
+      "input_shape": [
+        3,
+        224,
+        224
+      ],
+      "precision": "fp16",
+      "metric_mode": "model_only",
+      "classification": "insufficient_overlap",
+      "discrete_batch_size": null,
+      "interpolated_batch_size": null,
+      "overlap_batches": []
+    },
+    {
+      "model": "resnet18",
+      "seq_len": null,
+      "input_shape": [
+        3,
+        224,
+        224
+      ],
+      "precision": "fp32",
+      "metric_mode": "end_to_end",
+      "classification": "accelerator_always_faster",
+      "discrete_batch_size": 1,
+      "interpolated_batch_size": null,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    },
+    {
+      "model": "resnet18",
+      "seq_len": null,
+      "input_shape": [
+        3,
+        224,
+        224
+      ],
+      "precision": "fp32",
+      "metric_mode": "model_only",
+      "classification": "accelerator_always_faster",
+      "discrete_batch_size": 1,
+      "interpolated_batch_size": null,
+      "overlap_batches": [
+        1,
+        4,
+        16,
+        64
+      ]
+    }
+  ]
+}

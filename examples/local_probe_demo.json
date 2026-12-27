@@ -1,0 +1,24 @@
+{
+  "os": "Windows 11",
+  "cpu_model": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+  "logical_cores": 16,
+  "physical_cores": null,
+  "ram_gib": 15.19,
+  "python_version": "3.12.14",
+  "torch_version": null,
+  "cuda_version": null,
+  "hip_version": null,
+  "dtk_version": null,
+  "accelerator_available": false,
+  "device_name": null,
+  "vram_gib": null,
+  "smi_versions": {
+    "nvidia-smi": "566.24"
+  },
+  "smoke": {
+    "fp32": "SKIPPED",
+    "fp16": "SKIPPED",
+    "bf16": "SKIPPED"
+  },
+  "stop_rule": "NO_TORCH_CPU_ONLY"
+}

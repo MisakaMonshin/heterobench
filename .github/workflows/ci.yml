@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  cpu-unit-and-smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install pytest
+        run: python -m pip install --upgrade pip pytest
+      - name: Byte-compile check
+        run: python -B -m compileall -q src tests
+      - name: Run unit test suite
+        run: python -B -m pytest -v tests
+      - name: CLI mock end-to-end smoke
+        env:
+          PYTHONPATH: src
+        run: |
+          python -B -m heterobench.cli probe --out /tmp/hb_probe.json
+          python -B -m heterobench.cli run --backend mock --mock-role cpu --model minilm --batches 1,4,16 --seq-lens 32,128 --threads 1,8 --warmup 1 --iters 5 --out /tmp/hb_cpu.json
+          python -B -m heterobench.cli run --backend mock --mock-role dcu --model minilm --batches 1,4,16 --seq-lens 32,128 --threads 1 --warmup 1 --iters 5 --out /tmp/hb_dcu.json
+          python -B -m heterobench.cli analyze --inputs /tmp/hb_cpu.json /tmp/hb_dcu.json --out /tmp/hb_summary.json
+          python -B -m heterobench.cli report --inputs /tmp/hb_cpu.json /tmp/hb_dcu.json --out /tmp/hb_dashboard.html
+          python -B -m heterobench.cli recommend --inputs /tmp/hb_cpu.json /tmp/hb_dcu.json --model minilm --seq-len 128 --max-p95-ms 200 --metric-mode end_to_end

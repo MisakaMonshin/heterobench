@@ -1,0 +1,3 @@
+deploy/slurm/*.sh text eol=lf
+deploy/slurm/*.sbatch text eol=lf
+deploy/slurm/.env.example text eol=lf
