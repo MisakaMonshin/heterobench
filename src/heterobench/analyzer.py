@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from typing import Iterable, Sequence
 
@@ -129,6 +130,10 @@ def recommend_config(
     """Rank configurations meeting SLA + numerical error constraints."""
     if metric_mode not in ("end_to_end", "model_only"):
         raise ValueError(f"Invalid metric_mode: {metric_mode}")
+    if max_abs_diff is not None and (
+        isinstance(max_abs_diff, bool) or not math.isfinite(max_abs_diff) or max_abs_diff < 0
+    ):
+        raise ValueError(f"Invalid max_abs_diff: {max_abs_diff}")
 
     records, any_mock = merge_runs(runs)
     candidates = [
@@ -145,16 +150,32 @@ def recommend_config(
         )
 
     feasible: list[BenchmarkRecord] = []
+    unverified_count = 0
+    parity_failed_count = 0
     for r in candidates:
         t = r.timing(metric_mode)
         if max_p95_ms is not None and t.p95_ms > max_p95_ms:
             continue
         if min_throughput is not None and t.throughput_samples_s < min_throughput:
             continue
-        if max_abs_diff is not None and r.parity is not None:
-            if r.parity.non_finite_count > 0 or r.parity.max_abs_diff > max_abs_diff:
+        if max_abs_diff is not None:
+            if r.parity is None:
+                unverified_count += 1
+                continue
+            if (
+                r.parity.non_finite_count > 0
+                or not math.isfinite(r.parity.max_abs_diff)
+                or r.parity.max_abs_diff > max_abs_diff
+            ):
+                parity_failed_count += 1
                 continue
         feasible.append(r)
+
+    parity_note = ""
+    if unverified_count:
+        parity_note += f" Parity gate: excluded {unverified_count} unverified record(s) missing parity."
+    if parity_failed_count:
+        parity_note += f" {parity_failed_count} record(s) failed parity checks."
 
     if not feasible:
         closest = sorted(
@@ -166,7 +187,7 @@ def recommend_config(
             rationale=(
                 f"No configuration satisfied all SLA constraints "
                 f"(max_p95_ms={max_p95_ms}, min_throughput={min_throughput}, max_abs_diff={max_abs_diff}). "
-                "Showing lowest-P95 alternatives."
+                f"Showing lowest-P95 alternatives.{parity_note}"
             ),
             alternatives=closest,
             metric_mode=metric_mode,
@@ -191,7 +212,7 @@ def recommend_config(
         + f"): {metric_mode} throughput={ot.throughput_samples_s:.1f} samples/s, "
         f"P95={ot.p95_ms:.2f} ms, P50={ot.p50_ms:.2f} ms"
         + (f", max_abs_diff={opt.parity.max_abs_diff:.2e}" if opt.parity else "")
-        + f" ({len(feasible)}/{len(candidates)} candidates met SLA)."
+        + f" ({len(feasible)}/{len(candidates)} candidates met SLA).{parity_note}"
     )
     if any_mock:
         rationale += " [SYNTHETIC MOCK DEMO]"

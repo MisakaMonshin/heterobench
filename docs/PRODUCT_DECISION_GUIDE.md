@@ -32,3 +32,49 @@ PASS（0）才放行。FAIL（1）按检查项定位退化并回滚，INVALID（
 ## 仅本地预览
 
 在仓库根目录执行 `python -m http.server --bind localhost --directory site`，打开本机服务首页。表中链接的查询部分也可直接接在首页地址后。点击编号展开 JSON，复制链接可回放筛选。只有持有原始记录时才运行 `heterobench export` 重建公开表。导出前后扫描站点，R1–R3 对应固定规则，R4 为补充模式，R5 为私有禁词，R0 表示无法完成校验，L 表示行号，0 表示无法定位。仍须人工复核公开包。
+
+## 25 ms 客户试点案例（MiniLM `seq=128, b=1, FP32, end_to_end`）
+
+按 `site/data/records.json` 中的 P95 判断是否达标。
+
+| 记录 | 配置 | p50_ms | p95_ms | P95 ≤ 25 ms |
+| --- | --- | ---: | ---: | --- |
+| R029 | CPU 8T | 32.7148 | 36.4015 | 否 |
+| R005 | CPU 16T | 22.0085 | 22.0929 | 是 |
+| R017 | CPU 32T | 19.2443 | 124.7127 | 否 |
+| R065 | DCU | 3.9689 | 4.9663 | 是 |
+
+**先用现有 CPU 16 线程试点**，P95 余量为 `25 - 22.0929 = 2.9071 ms`（约 2.91 ms）。加到 32 线程虽降低了 P50，P95 却超标。若 SLA 收紧至 10 ms，四组中仅 DCU 达标。
+
+本次使用合成权重，`end_to_end` 未计入服务排队和网络开销。上线前须用真实权重和目标并发量复测完整服务链路的 P95。另见[缺失精度记录 fail-open 修复案例](cases/parity_missing_fail_open.md)。
+
+### 可复核 SQL（CPU 16 vs 32 线程配对）
+
+将同一 JSON 的 80 行按原字段名载入 SQLite 表 `records`。先检查组合键，结果为 `duplicate_groups = 0`，避免重复行放大配对数。
+
+```sql
+SELECT COUNT(*) AS duplicate_groups
+FROM (
+    SELECT 1 FROM records
+    GROUP BY model, seq_len_or_input_shape, batch_size, device,
+             precision, threads, runtime_env_key
+    HAVING COUNT(*) > 1
+) AS duplicates;
+```
+
+以 16 线程为基准，在相同负载、精度和运行环境下比较 32 线程。共配对 16 组，其中 13 组 P50 下降，12 组 P95 上升，两项独立计数。
+
+```sql
+SELECT COUNT(*) AS paired_cnt,
+       SUM(CASE WHEN b.p50_ms < a.p50_ms THEN 1 ELSE 0 END) AS p50_down_cnt,
+       SUM(CASE WHEN b.p95_ms > a.p95_ms THEN 1 ELSE 0 END) AS p95_up_cnt
+FROM records AS a
+JOIN records AS b
+  ON a.model = b.model
+ AND a.seq_len_or_input_shape = b.seq_len_or_input_shape
+ AND a.batch_size = b.batch_size
+ AND a.precision = b.precision
+ AND a.runtime_env_key = b.runtime_env_key
+WHERE a.device = 'CPU' AND a.threads = 16
+  AND b.device = 'CPU' AND b.threads = 32;
+```
