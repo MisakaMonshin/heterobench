@@ -91,6 +91,25 @@ def test_public_digest():
                          max_abs_diff=d["max_diff"], vram_mib=d["vram_mib"])
 
 
+def test_offline_site_matches_export():
+    site = Path("site")
+    page = (site / "index.html").read_text(encoding="utf-8")
+    records = (site / "data/records.json").read_text(encoding="utf-8")
+    assert page == export.embed_records(page, records)
+    assert 'href="./tokens.css"' in page
+    css = (site / "tokens.css").read_bytes()
+    assert css == Path("src/heterobench/tokens.css").read_bytes()
+    assert css.startswith(b":root {") and b"\r" not in css
+
+
+def test_inline_data_cannot_close_script():
+    template = '<script id="bench-data" type="application/json"></script>'
+    payload = '["</ScRiPt><script>alert(1)</script>"]'
+    page = export.embed_records(template, payload)
+    assert page.lower().count("</script>") == 1
+    assert export.decode(page.split(">", 1)[1].split("<", 1)[0]) == export.decode(payload)
+
+
 @pytest.mark.skipif(not Path("results/raw").exists(), reason="private measurement files absent")
 def test_raw_projection():
     assert export.project(Path("results")) == export.read(Path("site/data/records.json"))

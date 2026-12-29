@@ -81,7 +81,7 @@ def build_parser() -> argparse.ArgumentParser:
         gate.add_argument("--" + name, required=True)
     gate.add_argument("--out")
     gate.add_argument("--json", action="store_true")
-    sub.add_parser("export", help="Validate and rebuild site/data/records.json.")
+    sub.add_parser("export", help="Validate and refresh the public records, inline data and site styles.")
     return parser
 
 

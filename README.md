@@ -1,5 +1,9 @@
 # HeteroBench
 
+[在线交互演示](https://misakamonshin.github.io/heterobench/)
+
+![heterobench 首屏预览](docs/preview.png)
+
 **Reproducible heterogeneous AI inference benchmarking, crossover analysis, and SLA-based configuration selection.**
 
 HeteroBench answers a practical deployment question for compact neural models (`all-MiniLM-L6-v2` and `ResNet-18`):

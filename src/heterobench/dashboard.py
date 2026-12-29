@@ -19,7 +19,7 @@ def render_dashboard_html(runs: Sequence[BenchmarkRun]) -> str:
         "probes": [r.probe.to_dict() for r in runs],
         "records": [rec.to_dict() for r in runs for rec in r.records],
     }
-    data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    data_json = json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c")
 
     banner = ""
     if payload["synthetic_mock_demo"]:
@@ -36,53 +36,40 @@ def render_dashboard_html(runs: Sequence[BenchmarkRun]) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>HeteroBench — Inference Crossover &amp; SLA Dashboard</title>
 <style>
-  :root {{
-    --bg: #f6f8fb; --card: #ffffff; --ink: #172033; --muted: #5b677c;
-    --line: #dde3ec; --accent: #2563eb; --acc2: #0f766e; --warn: #b45309;
-    --warn-bg: #fef3c7; --cpu1: #475569; --cpu2: #64748b; --cpu3: #94a3b8;
-    --dcu: #2563eb; --xover: #dc2626;
-  }}
-  * {{ box-sizing: border-box; }}
-  body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-          background: var(--bg); color: var(--ink); }}
-  .mock-banner {{ background: var(--warn-bg); color: var(--warn); border-bottom: 2px solid #f59e0b;
+{Path(__file__).with_name("tokens.css").read_text(encoding="utf-8")}
+  .mock-banner {{ background: var(--warn-bg); color: var(--warn); border-bottom: 2px solid var(--warn-bd);
                   padding: 10px 20px; font-weight: 700; text-align: center; letter-spacing: .04em; }}
-  header {{ background: var(--card); border-bottom: 1px solid var(--line); padding: 18px 28px; }}
+  header {{ background: var(--card); border-bottom: 1px solid var(--border); padding: 18px 28px; }}
   header h1 {{ margin: 0; font-size: 22px; }}
   header p {{ margin: 4px 0 0; color: var(--muted); font-size: 13px; }}
-  main {{ max-width: 1220px; margin: 20px auto; padding: 0 20px 40px; display: grid; gap: 16px; }}
-  .grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }}
-  .card {{ background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }}
+  main {{ max-width: 1220px; margin: 20px auto; padding: 0 20px 40px; display: grid;
+          grid-template-columns: minmax(0, 1fr); gap: var(--space-4); overflow-wrap: anywhere; }}
+  .grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-4); }}
+  .card {{ padding: 16px 18px; }}
   .card h2 {{ margin: 0 0 10px; font-size: 15px; }}
-  .controls {{ display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }}
-  label {{ display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }}
-  select, input {{ padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px;
-                   background: #fff; color: var(--ink); min-width: 110px; }}
-  button {{ padding: 7px 14px; border: 0; border-radius: 6px; background: var(--accent); color: #fff;
-            font-weight: 600; cursor: pointer; font-size: 13px; }}
-  .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }}
-  .kpi {{ border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #fafcff; }}
+  .controls {{ display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }}
+  label {{ display: flex; flex-direction: column; gap: var(--space-1); font-size: 12px;
+           color: var(--muted); font-weight: 600; min-width: 0; max-width: 100%; }}
+  select, input {{ padding: 6px 10px; font-size: 13px; color: var(--text); min-width: 110px; max-width: 100%; }}
+  button {{ padding: 7px 14px; background: var(--accent); color: var(--card); font-weight: 600; font-size: 13px; }}
+  .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); }}
+  .kpi {{ padding: 10px 12px; }}
   .kpi .lbl {{ font-size: 11px; color: var(--muted); text-transform: uppercase; }}
   .kpi .val {{ font-size: 18px; font-weight: 700; margin-top: 4px; }}
-  svg.chart {{ width: 100%; height: 270px; display: block; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; }}
-  th, td {{ padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; }}
-  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) {{ text-align: left; }}
-  th {{ color: var(--muted); font-weight: 600; background: #f8fafc; }}
-  .badge {{ display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 600; }}
-  .ok {{ background: #dcfce7; color: #166534; }}
-  .warn {{ background: #fee2e2; color: #991b1b; }}
-  .rec-box {{ margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #eff6ff;
-              border: 1px solid #bfdbfe; font-size: 13px; }}
+  svg.chart {{ width: 100%; height: auto; display: block; }}
+  table {{ font-size: 12.5px; }}
+  .rec-box {{ margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
+              background: var(--accent-bg); border: 1px solid var(--border); font-size: 13px; }}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 {banner}
 <header>
   <h1>HeteroBench — Heterogeneous Inference Crossover &amp; SLA Dashboard</h1>
   <p>Zero-CDN offline interactive report · synchronized model-only vs end-to-end latency, H2D/D2H overhead, and parity audit</p>
 </header>
-<main>
+<main id="main-content" tabindex="-1">
   <section class="card">
     <h2>Interactive Controls</h2>
     <div class="controls">
@@ -146,15 +133,16 @@ def render_dashboard_html(runs: Sequence[BenchmarkRun]) -> str:
     <div id="probeBox" style="font-size:13px; color:#334155;"></div>
   </section>
 </main>
+<script id="bench-data" type="application/json">{data_json}</script>
 <script>
-const DATA = {data_json};
+const DATA = JSON.parse(document.getElementById("bench-data").textContent);
 const records = DATA.records || [];
 const probes = DATA.probes || [];
 const crossovers = (DATA.summary && DATA.summary.crossovers) || [];
 
 function uniq(arr) {{ return [...new Set(arr)]; }}
 function fillSelect(el, items, labelFn) {{
-  el.innerHTML = "";
+  el.replaceChildren();
   items.forEach(v => {{
     const o = document.createElement("option");
     o.value = String(v);
@@ -186,72 +174,82 @@ function currentRows() {{
     ((r.seq_len === null ? "224x224" : String(r.seq_len)) === s));
 }}
 
+function plot(svg, tag, attrs, label) {{
+  const node = document.createElementNS(svg.namespaceURI, tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  if (label !== undefined) node.textContent = label;
+  svg.append(node);
+}}
+
 function drawLines(svgId, series, yLabel, xoverBatch) {{
   const svg = document.getElementById(svgId);
   const W = 560, H = 270, ml = 58, mr = 18, mt = 18, mb = 42;
   const iw = W - ml - mr, ih = H - mt - mb;
   const allPts = series.flatMap(s => s.pts);
-  if (!allPts.length) {{ svg.innerHTML = '<text x="280" y="135" text-anchor="middle" fill="#64748b">No data</text>'; return; }}
+  svg.replaceChildren();
+  if (!allPts.length) {{ plot(svg, "text", {{ x: 280, y: 135, "text-anchor": "middle", fill: "#64748b" }}, "No data"); return; }}
   const xs = uniq(allPts.map(p => p.x)).sort((a,b) => a-b);
   const maxY = Math.max(...allPts.map(p => p.y)) * 1.12 || 1;
   const xPos = x => ml + (xs.length === 1 ? iw/2 : (xs.indexOf(x) / (xs.length - 1)) * iw);
   const yPos = y => mt + ih - (y / maxY) * ih;
 
-  let out = `<rect x="0" y="0" width="${{W}}" height="${{H}}" fill="#fff"/>`;
+
   for (let i = 0; i <= 4; i++) {{
     const yv = (maxY * i) / 4, yp = yPos(yv);
-    out += `<line x1="${{ml}}" y1="${{yp}}" x2="${{W-mr}}" y2="${{yp}}" stroke="#e2e8f0" stroke-width="1"/>`;
-    out += `<text x="${{ml-8}}" y="${{yp+4}}" text-anchor="end" font-size="10.5" fill="#64748b">${{yv.toFixed(yv < 10 ? 2 : 1)}}</text>`;
+    plot(svg, "line", {{ x1: ml, y1: yp, x2: W-mr, y2: yp, stroke: "#e2e8f0", "stroke-width": 1 }});
+    plot(svg, "text", {{ x: ml-8, y: yp+4, "text-anchor": "end", "font-size": 10.5, fill: "#64748b" }}, yv.toFixed(yv < 10 ? 2 : 1));
   }}
   xs.forEach(x => {{
     const xp = xPos(x);
-    out += `<text x="${{xp}}" y="${{H-mb+16}}" text-anchor="middle" font-size="10.5" fill="#475569">${{x}}</text>`;
+    plot(svg, "text", {{ x: xp, y: H-mb+16, "text-anchor": "middle", "font-size": 10.5, fill: "#475569" }}, x);
   }});
-  out += `<text x="${{ml+iw/2}}" y="${{H-6}}" text-anchor="middle" font-size="11" fill="#475569">batch_size</text>`;
-  out += `<text x="14" y="${{mt+ih/2}}" transform="rotate(-90 14 ${{mt+ih/2}})" text-anchor="middle" font-size="11" fill="#475569">${{yLabel}}</text>`;
+  plot(svg, "text", {{ x: ml+iw/2, y: H-6, "text-anchor": "middle", "font-size": 11, fill: "#475569" }}, "batch_size");
+  plot(svg, "text", {{ x: 14, y: mt+ih/2, transform: `rotate(-90 14 ${{mt+ih/2}})`, "text-anchor": "middle", "font-size": 11, fill: "#475569" }}, yLabel);
 
   if (xoverBatch !== null && xs.includes(xoverBatch)) {{
     const xp = xPos(xoverBatch);
-    out += `<line x1="${{xp}}" y1="${{mt}}" x2="${{xp}}" y2="${{mt+ih}}" stroke="#dc2626" stroke-dasharray="5,4" stroke-width="1.5"/>`;
-    out += `<text x="${{xp+4}}" y="${{mt+12}}" font-size="10" fill="#dc2626">crossover≈${{xoverBatch}}</text>`;
+    plot(svg, "line", {{ x1: xp, y1: mt, x2: xp, y2: mt+ih, stroke: "var(--bad)", "stroke-dasharray": "5,4", "stroke-width": 1.5 }});
+    plot(svg, "text", {{ x: xp+4, y: mt+12, "font-size": 10, fill: "var(--bad)" }}, `crossover≈${{xoverBatch}}`);
   }}
 
   series.forEach((s, si) => {{
     const pts = s.pts.slice().sort((a,b) => a.x - b.x);
     const d = pts.map((p,i) => `${{i?'L':'M'}} ${{xPos(p.x).toFixed(1)}} ${{yPos(p.y).toFixed(1)}}`).join(" ");
-    out += `<path d="${{d}}" fill="none" stroke="${{s.color}}" stroke-width="2.2"/>`;
+    plot(svg, "path", {{ d: d, fill: "none", stroke: s.color, "stroke-width": 2.2 }});
     pts.forEach(p => {{
-      out += `<circle cx="${{xPos(p.x).toFixed(1)}}" cy="${{yPos(p.y).toFixed(1)}}" r="3.6" fill="${{s.color}}"/>`;
+      plot(svg, "circle", {{ cx: xPos(p.x).toFixed(1), cy: yPos(p.y).toFixed(1), r: 3.6, fill: s.color }});
     }});
     const lx = ml + (si % 3) * 145, ly = mt + ih + 34;
-    out += `<rect x="${{lx}}" y="${{ly-8}}" width="10" height="3" fill="${{s.color}}"/>`;
-    out += `<text x="${{lx+14}}" y="${{ly-3}}" font-size="10" fill="#334155">${{s.name}}</text>`;
+    plot(svg, "rect", {{ x: lx, y: ly-8, width: 10, height: 3, fill: s.color }});
+    plot(svg, "text", {{ x: lx+14, y: ly-3, "font-size": 10, fill: "#334155" }}, s.name);
   }});
-  svg.innerHTML = out;
 }}
 
 function drawOverhead(rows) {{
   const svg = document.getElementById("ovChart");
   const acc = rows.filter(r => r.backend !== "cpu").sort((a,b) => a.batch_size - b.batch_size);
-  if (!acc.length) {{ svg.innerHTML = '<text x="280" y="125" text-anchor="middle" fill="#64748b">No accelerator records</text>'; return; }}
+  svg.replaceChildren();
+  if (!acc.length) {{ plot(svg, "text", {{ x: 280, y: 125, "text-anchor": "middle", fill: "#64748b" }}, "No accelerator records"); return; }}
   const W = 560, H = 250, ml = 56, mr = 16, mt = 18, mb = 36;
   const iw = W - ml - mr, ih = H - mt - mb;
   const maxY = Math.max(...acc.map(r => r.end_to_end.p50_ms)) * 1.15 || 1;
   const bw = Math.min(54, iw / acc.length * 0.58);
-  let out = `<rect x="0" y="0" width="${{W}}" height="${{H}}" fill="#fff"/>`;
+
   acc.forEach((r, idx) => {{
     const cx = ml + (idx + 0.5) * (iw / acc.length);
     const mH = (r.model_only.p50_ms / maxY) * ih;
     const oV = Math.max(0, r.end_to_end.p50_ms - r.model_only.p50_ms);
     const oH = (oV / maxY) * ih;
-    out += `<rect x="${{cx-bw/2}}" y="${{mt+ih-mH}}" width="${{bw}}" height="${{mH}}" fill="#2563eb"/>`;
-    out += `<rect x="${{cx-bw/2}}" y="${{mt+ih-mH-oH}}" width="${{bw}}" height="${{oH}}" fill="#f59e0b"/>`;
-    out += `<text x="${{cx}}" y="${{H-16}}" text-anchor="middle" font-size="11" fill="#475569">b=${{r.batch_size}}</text>`;
-    out += `<text x="${{cx}}" y="${{mt+ih-mH-oH-5}}" text-anchor="middle" font-size="9.5" fill="#475569">${{r.end_to_end.p50_ms.toFixed(1)}}</text>`;
+    plot(svg, "rect", {{ x: cx-bw/2, y: mt+ih-mH, width: bw, height: mH, fill: "var(--accent)" }});
+    plot(svg, "rect", {{ x: cx-bw/2, y: mt+ih-mH-oH, width: bw, height: oH, fill: "var(--warn)" }});
+    plot(svg, "text", {{ x: cx, y: H-16, "text-anchor": "middle", "font-size": 11, fill: "#475569" }}, `b=${{r.batch_size}}`);
+    plot(svg, "text", {{ x: cx, y: mt+ih-mH-oH-5, "text-anchor": "middle", "font-size": 9.5, fill: "#475569" }}, r.end_to_end.p50_ms.toFixed(1));
   }});
-  out += `<rect x="${{ml}}" y="4" width="10" height="8" fill="#2563eb"/><text x="${{ml+14}}" y="12" font-size="10" fill="#334155">Model-only</text>`;
-  out += `<rect x="${{ml+92}}" y="4" width="10" height="8" fill="#f59e0b"/><text x="${{ml+106}}" y="12" font-size="10" fill="#334155">H2D/D2H Overhead</text>`;
-  svg.innerHTML = out;
+  plot(svg, "rect", {{ x: ml, y: 4, width: 10, height: 8, fill: "var(--accent)" }});
+  plot(svg, "text", {{ x: ml+14, y: 12, "font-size": 10, fill: "#334155" }}, "Model-only");
+  plot(svg, "rect", {{ x: ml+92, y: 4, width: 10, height: 8, fill: "var(--warn)" }});
+  plot(svg, "text", {{ x: ml+106, y: 12, "font-size": 10, fill: "#334155" }}, "H2D/D2H Overhead");
+
 }}
 
 function render() {{
@@ -264,7 +262,7 @@ function render() {{
     ((c.seq_len === null ? "224x224" : String(c.seq_len)) === selSeq.value));
 
   const colors = ["#475569", "#0f766e", "#d97706", "#7c3aed"];
-  const groups = {{}};
+  const groups = Object.create(null);
   rows.forEach(r => {{
     const key = r.backend === "cpu" ? `CPU t=${{r.threads}}` : r.backend.toUpperCase();
     (groups[key] = groups[key] || []).push(r);
@@ -272,7 +270,7 @@ function render() {{
   const latSeries = [], thrSeries = [];
   let ci = 0;
   Object.keys(groups).sort().forEach(k => {{
-    const color = k.startsWith("CPU") ? colors[ci++ % colors.length] : "#2563eb";
+    const color = k.startsWith("CPU") ? colors[ci++ % colors.length] : "var(--accent)";
     latSeries.push({{ name: k, color, pts: groups[k].map(r => ({{ x: r.batch_size, y: r[mode].p50_ms }})) }});
     thrSeries.push({{ name: k, color, pts: groups[k].map(r => ({{ x: r.batch_size, y: r[mode].throughput_samples_s }})) }});
   }});
@@ -284,31 +282,52 @@ function render() {{
   const kpis = document.getElementById("kpiGrid");
   const fastest = rows.slice().sort((a,b) => a[mode].p50_ms - b[mode].p50_ms)[0];
   const bestThr = rows.slice().sort((a,b) => b[mode].throughput_samples_s - a[mode].throughput_samples_s)[0];
-  kpis.innerHTML = [
+  kpis.replaceChildren();
+  [
     ["Crossover Status", xover ? xover.classification : "n/a"],
     ["Discrete Batch", xover && xover.discrete_batch_size ? `batch=${{xover.discrete_batch_size}}` : "—"],
     ["Lowest P50", fastest ? `${{fastest[mode].p50_ms.toFixed(2)}} ms (${{fastest.backend.toUpperCase()}} b=${{fastest.batch_size}})` : "—"],
     ["Peak Throughput", bestThr ? `${{bestThr[mode].throughput_samples_s.toFixed(1)}} /s (${{bestThr.backend.toUpperCase()}} b=${{bestThr.batch_size}})` : "—"],
-  ].map(([l,v]) => `<div class="kpi"><div class="lbl">${{l}}</div><div class="val">${{v}}</div></div>`).join("");
+  ].forEach(([label, value]) => {{
+    const item = document.createElement("div");
+    item.className = "card kpi tabular-nums";
+    for (const [cls, text] of [["lbl", label], ["val", value]]) {{
+      const part = document.createElement("div");
+      part.className = cls;
+      part.textContent = text;
+      item.append(part);
+    }}
+    kpis.append(item);
+  }});
 
   const tbody = document.getElementById("parityBody");
-  tbody.innerHTML = rows.map(r => {{
+  tbody.replaceChildren();
+  rows.forEach(r => {{
     const p = r.parity || {{}};
     const ok = p.non_finite_count === 0 && p.allclose_1e3;
-    return `<tr><td>${{r.backend.toUpperCase()}}</td><td>${{r.model}} (${{r.seq_len ?? "224x224"}})</td>` +
-      `<td>${{r.precision}}</td><td>${{r.batch_size}}</td><td>${{r.threads}}</td>` +
-      `<td>${{p.max_abs_diff !== undefined ? Number(p.max_abs_diff).toExponential(2) : "—"}}</td>` +
-      `<td>${{p.rmse !== undefined ? Number(p.rmse).toExponential(2) : "—"}}</td>` +
-      `<td>${{p.min_cosine_sim !== undefined ? Number(p.min_cosine_sim).toFixed(6) : "—"}}</td>` +
-      `<td>${{p.non_finite_count ?? "—"}}</td>` +
-      `<td><span class="badge ${{ok?'ok':'warn'}}">${{ok?'PASS':'CHECK'}}</span></td></tr>`;
-  }}).join("");
+    const tr = tbody.insertRow();
+    for (const value of [r.backend.toUpperCase(), r.model + " (" + (r.seq_len ?? "224x224") + ")",
+      r.precision, r.batch_size, r.threads, p.max_abs_diff?.toExponential(2),
+      p.rmse?.toExponential(2), p.min_cosine_sim?.toFixed(6), p.non_finite_count]) {{
+      tr.insertCell().textContent = value ?? "—";
+    }}
+    const badge = document.createElement("span");
+    badge.className = ok ? "badge ok" : "badge warn";
+    badge.textContent = ok ? "PASS" : "CHECK";
+    tr.insertCell().append(badge);
+  }});
 
-  document.getElementById("probeBox").innerHTML = probes.map(pr =>
-    `<div>OS: <b>${{pr.os}}</b> · CPU: ${{pr.cpu_model}} (${{pr.logical_cores ?? '?'}} cores) · ` +
-    `PyTorch: <b>${{pr.torch_version ?? 'absent'}}</b> · Stop-Rule: <b>${{pr.stop_rule}}</b> · ` +
-    `Smoke(FP32/FP16/BF16): ${{pr.smoke.fp32}}/${{pr.smoke.fp16}}/${{pr.smoke.bf16}}</div>`
-  ).join("");
+  const probeBox = document.getElementById("probeBox");
+  probeBox.replaceChildren();
+  for (const pr of probes) {{
+    const line = document.createElement("div");
+    line.textContent = [
+      "OS: " + pr.os, "CPU: " + pr.cpu_model + " (" + (pr.logical_cores ?? "?") + " cores)",
+      "PyTorch: " + (pr.torch_version ?? "absent"), "Stop-Rule: " + pr.stop_rule,
+      "Smoke(FP32/FP16/BF16): " + [pr.smoke.fp32, pr.smoke.fp16, pr.smoke.bf16].join("/")
+    ].join(" · ");
+    probeBox.append(line);
+  }}
 }}
 
 document.getElementById("btnRec").addEventListener("click", () => {{
@@ -325,8 +344,8 @@ document.getElementById("btnRec").addEventListener("click", () => {{
   const box = document.getElementById("recOut");
   if (!rows.length) {{ box.textContent = "No configuration satisfied all SLA constraints."; return; }}
   const o = rows[0];
-  box.innerHTML = `<b>Recommended:</b> ${{o.backend.toUpperCase()}} · prec=${{o.precision}} · batch=${{o.batch_size}} · threads=${{o.threads}} ` +
-    `→ throughput <b>${{o[mode].throughput_samples_s.toFixed(1)}}</b> samples/s, P95 <b>${{o[mode].p95_ms.toFixed(2)}}</b> ms ` +
+  box.textContent = `Recommended: ${{o.backend.toUpperCase()}} · prec=${{o.precision}} · batch=${{o.batch_size}} · threads=${{o.threads}} ` +
+    `→ throughput ${{o[mode].throughput_samples_s.toFixed(1)}} samples/s, P95 ${{o[mode].p95_ms.toFixed(2)}} ms ` +
     `(${{rows.length}} feasible).`;
 }});
 

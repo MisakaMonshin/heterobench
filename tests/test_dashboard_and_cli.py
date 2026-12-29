@@ -2,6 +2,7 @@
 
 import json
 import re
+from pathlib import Path
 
 from heterobench.cli import main
 
@@ -40,3 +41,7 @@ def test_cli_roundtrip_and_zero_cdn_dashboard(tmp_path):
     assert "SYNTHETIC MOCK DEMO" in html
     assert not re.search(r'(?:src|href)=["\']https?://', html, re.I)
     assert "records" in html and "crossovers" in html
+    assert Path("site/tokens.css").read_text(encoding="utf-8") in html
+    assert not re.search(r"<(?:script|link)\b[^>]*\b(?:src|href)=", html, re.I)
+    assert '<script id="bench-data" type="application/json">' in html
+    assert 'id="main-content"' in html

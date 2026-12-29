@@ -140,6 +140,18 @@ def project(results):
     return [dict(record_id=f"R{i:03}", **records[k]) for i, k in enumerate(sorted(records), 1)]
 
 
+def embed_records(page, text):
+    """Refresh only the JSON block, escaping HTML raw-text end tags."""
+    marker = '<script id="bench-data" type="application/json">'
+    if page.count(marker) != 1:
+        raise ValueError("Expected one benchmark data block")
+    head, tail = page.split(marker)
+    _, end, rest = tail.partition("</script>")
+    if not end:
+        raise ValueError("Unclosed benchmark data block")
+    return head + marker + "\n" + text.replace("<", r"\u003c") + end + rest
+
+
 def run():
     site = Path("site")
     try:
@@ -150,7 +162,14 @@ def run():
         text = "[\n" + ",\n".join(map(encode, rows)) + "\n]\n"
         scan(text)
         scan_values(decode(text))
+        index = site / "index.html"
+        page = embed_records(index.read_text(encoding="utf-8"), text)
+        css = Path(__file__).with_name("tokens.css").read_text(encoding="utf-8")
+        scan(page)
+        scan(css)
         atomic_write(site / "data/records.json", text)
+        atomic_write(index, page)
+        atomic_write(site / "tokens.css", css)
         audit(site)
     except Blocked as exc:
         print(exc, file=sys.stderr)

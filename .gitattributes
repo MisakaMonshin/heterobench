@@ -1,3 +1,5 @@
 deploy/slurm/*.sh text eol=lf
 deploy/slurm/*.sbatch text eol=lf
 deploy/slurm/.env.example text eol=lf
+site/tokens.css text eol=lf
+src/heterobench/tokens.css text eol=lf
